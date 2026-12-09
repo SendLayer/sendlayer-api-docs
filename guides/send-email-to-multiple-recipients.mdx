@@ -175,6 +175,8 @@ $params = [
 ```
 
 ```ruby Ruby
+require 'sendlayer'
+
 params = {
   from: 'sender@example.com',
   to: ['recipient1@example.com', 'recipient2@example.com'],
@@ -185,7 +187,7 @@ params = {
 }
 
 sendlayer = SendLayer::SendLayer.new('your-api-key')
-response = sendlayer.emails.send(params)
+response = sendlayer.emails.send(**params)
 ```
 
 ```go Go
@@ -280,6 +282,8 @@ $params = [
 ```
 
 ```ruby Ruby
+require 'sendlayer'
+
 params = {
   from: { name: 'John Smith', email: 'john@example.com' },
   to: [
@@ -292,7 +296,7 @@ params = {
 }
 
 sendlayer = SendLayer::SendLayer.new('your-api-key')
-response = sendlayer.emails.send(params)
+response = sendlayer.emails.send(**params)
 ```
 
 ```go Go

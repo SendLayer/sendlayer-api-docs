@@ -30,7 +30,7 @@ require 'sendlayer'
 # Initialize the email client with your API key
 sendlayer = SendLayer::SendLayer.new('your-api-key')
 ```
-Once done, you'll be able to call the `emails.send()` method to send emails using Ruby. The method requires 4 parameters:
+Once done, you'll be able to call the `emails.send()` method to send emails using Ruby. The method takes keyword arguments, so pass a hash with `**`, as in `send(**params)`. It requires 4 parameters:
 - `from`: Sender email address
 - `to`: Recipient email address(es)
 - `subject`: The subject of your email
@@ -47,7 +47,7 @@ params = {
   text: 'This is a test email'
 }
 
-response = sendlayer.emails.send(params)
+response = sendlayer.emails.send(**params)
 ```
 
 #### Sending HTML Emails in Ruby
@@ -65,7 +65,7 @@ params = {
   html: "<html><body><p>This is a test email sent with the <a href='https://sendlayer.com'>SendLayer</a> API!</p></body></html>"
 }
 
-response = sendlayer.emails.send(params)
+response = sendlayer.emails.send(**params)
 ```
 <Note>You can include the `text` parameter to have both plain text and HTML versions of your email.</Note>
 
@@ -91,7 +91,7 @@ params = {
   reply_to: [{ email: 'reply@example.com', name: 'Reply To' }]
 }
 
-response = sendlayer.emails.send(params)
+response = sendlayer.emails.send(**params)
 ```
 Each recipient field accepts either a string email address or an array of hashes with `email` and `name` keys.
 
@@ -118,7 +118,7 @@ params = {
   ]
 }
 
-response = sendlayer.emails.send(params)
+response = sendlayer.emails.send(**params)
 ```
 <Warning>The maximum email size is 10MB (message plus attachments).</Warning>
 
@@ -134,7 +134,7 @@ Below are the supported parameters for sending emails with the Ruby SDK.
 | `to` | `String` or `Array<Hash>` | Yes | Recipient email(s). String or array of `{ email, name }` hashes |
 | `from` | `String` or `Hash` | Yes | Sender email. String or `{ email, name }` hash |
 | `subject` | `String` | Yes | Subject line of the email |
-| `text` | `String` | Yes | Plain text version of the email content |
+| `text` | `String` | No | Plain text version of the email content. Pass `text`, `html` or both |
 | `html` | `String` | No | HTML version of the email content |
 | `cc` | `String` or `Array<Hash>` | No | CC recipient(s). String or array of `{ email, name }` hashes |
 | `bcc` | `String` or `Array<Hash>` | No | BCC recipient(s). String or array of `{ email, name }` hashes |
@@ -160,7 +160,7 @@ params = {
   event: 'open'
 }
 
-webhook = sendlayer.webhooks.create(params)
+webhook = sendlayer.webhooks.create(**params)
 ```
 The `event` parameter supports the following values:
 - bounce
@@ -290,7 +290,7 @@ params = {
   event: 'opened'
 }
 
-events = sendlayer.events.get(params)
+events = sendlayer.events.get(**params)
 ```
 
 #### Events Parameters
