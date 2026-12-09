@@ -157,6 +157,13 @@
       ]
     }
   },
+  "redirects": [
+    { "source": "/sdks/nodejs", "destination": "/sdks/nodejs/introduction" },
+    { "source": "/sdks/python", "destination": "/sdks/python/introduction" },
+    { "source": "/sdks/php", "destination": "/sdks/php/introduction" },
+    { "source": "/sdks/ruby", "destination": "/sdks/ruby/send-with-ruby" },
+    { "source": "/sdks/go", "destination": "/sdks/go/send-with-go" }
+  ],
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
