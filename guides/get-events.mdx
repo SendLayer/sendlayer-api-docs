@@ -107,7 +107,7 @@ When you retrieve events, you'll receive data in this format:
 You can apply various filters to narrow down the events you want to retrieve. This is useful for analyzing specific time periods, event types, or individual emails.
 
 ### Filter by Date Range
-Retrieve events within a specific time period using Unix timestamps.
+Retrieve events within a specific time period. The SDKs take date objects and convert them to the Unix timestamps the API expects.
 
 <CodeGroup>
 ```javascript JavaScript
@@ -116,8 +116,8 @@ import { SendLayer } from 'sendlayer';
 const sendlayer = new SendLayer('your-api-key');
 
 // Filter events for the last 24 hours
-const startDate = Math.floor((Date.now() - 24 * 60 * 60 * 1000) / 1000); // 24 hours ago
-const endDate = Math.floor(Date.now() / 1000); // current time
+const startDate = new Date(Date.now() - 24 * 60 * 60 * 1000); // 24 hours ago
+const endDate = new Date(); // current time
 
 const events = await sendlayer.Events.get({
   startDate: startDate,
@@ -132,8 +132,8 @@ from datetime import datetime, timedelta
 sendlayer = SendLayer('your-api-key')
 
 # Filter events for the last 24 hours
-start_date = int((datetime.now() - timedelta(hours=24)).timestamp())
-end_date = int(datetime.now().timestamp())
+start_date = datetime.now() - timedelta(hours=24)
+end_date = datetime.now()
 
 events = sendlayer.Events.get(
     start_date=start_date,
@@ -159,8 +159,8 @@ $events = $sendlayer->Events->get(
 ```ruby Ruby
 sendlayer = SendLayer::SendLayer.new('your-api-key')
 
-start_date = (Time.now - 24*60*60).to_i
-end_date = Time.now.to_i
+start_date = Time.now - 24*60*60
+end_date = Time.now
 
 events = sendlayer.events.get(
   start_date: start_date,
@@ -201,9 +201,9 @@ const openedEvents = await sendlayer.Events.get({
   event: 'opened'
 });
 
-// Get only bounced events
-const bouncedEvents = await sendlayer.Events.get({
-  event: 'bounced'
+// Get only failed (bounced) events
+const failedEvents = await sendlayer.Events.get({
+  event: 'failed'
 });
 ```
 
@@ -215,8 +215,8 @@ sendlayer = SendLayer('your-api-key')
 # Get only opened events
 opened_events = sendlayer.Events.get(event='opened')
 
-# Get only bounced events
-bounced_events = sendlayer.Events.get(event='bounced')
+# Get only failed (bounced) events
+failed_events = sendlayer.Events.get(event='failed')
 ```
 
 ```php PHP
@@ -236,7 +236,7 @@ $failedEvents = $sendlayer->Events->get(event: 'failed');
 sendlayer = SendLayer::SendLayer.new('your-api-key')
 
 opened_events = sendlayer.events.get(event: 'opened')
-bounced_events = sendlayer.events.get(event: 'bounced')
+failed_events = sendlayer.events.get(event: 'failed')
 ```
 
 ```go Go
@@ -245,8 +245,8 @@ sl := sendlayer.New("your-api-key")
 opened, err := sl.Events.Get(&sendlayer.GetEventsRequest{
   Event: "opened",
 })
-bounced, err := sl.Events.Get(&sendlayer.GetEventsRequest{
-  Event: "bounced",
+failed, err := sl.Events.Get(&sendlayer.GetEventsRequest{
+  Event: "failed",
 })
 ```
 
@@ -256,9 +256,9 @@ curl --request GET \
   --url 'https://console.sendlayer.com/api/v1/events?Event=opened' \
   --header 'Authorization: Bearer <apiKey>'
 
-# Get bounced events
+# Get failed (bounced) events
 curl --request GET \
-  --url 'https://console.sendlayer.com/api/v1/events?Event=bounced' \
+  --url 'https://console.sendlayer.com/api/v1/events?Event=failed' \
   --header 'Authorization: Bearer <apiKey>'
 ```
 </CodeGroup>
@@ -342,9 +342,8 @@ import { SendLayer } from 'sendlayer';
 
 const sendlayer = new SendLayer('your-api-key');
 
-// Get 20 events starting from the 10th event
+// Get up to 20 events. The Node.js SDK doesn't support startFrom.
 const events = await sendlayer.Events.get({
-  startFrom: 10,
   retrieveCount: 20
 });
 ```
@@ -412,8 +411,8 @@ import { SendLayer } from 'sendlayer';
 const sendlayer = new SendLayer('your-api-key');
 
 // Get opened events from the last 7 days, limited to 50 results
-const startDate = Math.floor((Date.now() - 7 * 24 * 60 * 60 * 1000) / 1000);
-const endDate = Math.floor(Date.now() / 1000);
+const startDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+const endDate = new Date();
 
 const events = await sendlayer.Events.get({
   startDate: startDate,
@@ -430,8 +429,8 @@ from datetime import datetime, timedelta
 sendlayer = SendLayer('your-api-key')
 
 # Get opened events from the last 7 days, limited to 50 results
-start_date = int((datetime.now() - timedelta(days=7)).timestamp())
-end_date = int(datetime.now().timestamp())
+start_date = datetime.now() - timedelta(days=7)
+end_date = datetime.now()
 
 events = sendlayer.Events.get(
     start_date=start_date,
@@ -461,8 +460,8 @@ $events = $sendlayer->Events->get(
 sendlayer = SendLayer::SendLayer.new('your-api-key')
 
 events = sendlayer.events.get(
-  start_date: (Time.now - 7*24*60*60).to_i,
-  end_date: Time.now.to_i,
+  start_date: Time.now - 7*24*60*60,
+  end_date: Time.now,
   event: 'opened',
   retrieve_count: 50
 )
@@ -495,11 +494,11 @@ The events API supports the following parameters for filtering and pagination:
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `startDate` | `number` | No | Unix timestamp for the start of the date range |
-| `endDate` | `number` | No | Unix timestamp for the end of the date range |
+| `startDate` | date object | No | Start of the date range. Pass a `Date` (JavaScript), `datetime` (Python), `DateTime` (PHP), `Time` (Ruby) or `time.Time` (Go). The API takes a Unix timestamp |
+| `endDate` | date object | No | End of the date range, in the same type as `startDate` |
 | `event` | `string` | No | Filter by event type (accepted, rejected, failed, delivered, opened, clicked, unsubscribed, complained) |
 | `messageId` | `string` | No | Filter by specific email Message ID |
-| `startFrom` | `number` | No | Starting position for pagination (default: 0) |
+| `startFrom` | `number` | No | Starting position for pagination (default: 0). Not available in the Node.js SDK |
 | `retrieveCount` | `number` | No | Number of events to retrieve (default: 5) |
 
 ## Event Data Structure
@@ -540,12 +539,12 @@ Each event contains detailed information about what happened to your email:
 - **Message**: Email message details including headers and metadata
 - **Recipient**: The email address of the recipient
 - **Reason**: Human-readable description of what happened
-- **Ip**: IP address where the event occurred (for opens/clicks)
+- **`Ip`**: IP address where the event occurred (for opens/clicks)
 - **Geolocation**: Geographic location data (for opens/clicks)
 
 ## Best Practices
 1. **Use Date Filters**: Always specify date ranges when retrieving events to avoid overwhelming results
-2. **Implement Pagination**: Use `startFrom` and `retrieveCount` for large datasets
+2. **Implement Pagination**: Use `startFrom` and `retrieveCount` for large datasets (`startFrom` isn't available in the Node.js SDK)
 3. **Cache Results**: Store event data locally to avoid repeated API calls
 4. **Monitor Rate Limits**: Be mindful of API rate limits when making frequent requests
 5. **Error Handling**: Implement proper error handling for API failures
