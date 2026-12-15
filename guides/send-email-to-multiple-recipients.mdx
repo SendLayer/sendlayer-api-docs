@@ -16,7 +16,9 @@ SendLayer allows you to send emails to multiple recipients in a single API call.
 ## Sending Emails to Multiple Recipients
 You can send emails to multiple recipients by providing an array of email addresses in the `to` field. Each recipient will receive the same email content.
 
-<Note>**Rate Limit**: When sending to multiple recipients, be aware of SendLayer's rate limits. We recommend sending to no more than 100 recipients per request for optimal performance. For larger lists, consider using our bulk sending features or sending in batches.</Note>
+<Note>**Recipient limits**: Each request can include up to 10 To, 10 CC and 5 BCC addresses. See [Rate Limits](/api-reference/rate-limit) for the full list.</Note>
+
+<Tip>SendLayer is for transactional email, such as receipts, alerts and account notifications. To send newsletters or marketing campaigns, use an email marketing platform such as [Drip](https://www.drip.com/).</Tip>
 
 <CodeGroup>
 ```javascript JavaScript
@@ -27,8 +29,8 @@ const sendlayer = new SendLayer('your-api-key');
 const params = {
   from: 'sender@example.com',
   to: ['recipient1@example.com', 'recipient2@example.com', 'recipient3@example.com'],
-  subject: 'Newsletter Update',
-  html: '<html><body><h1>Newsletter Update</h1><p>This is a newsletter sent to multiple recipients using SendLayer Node.js SDK</p></body></html>',
+  subject: 'Your invoice is ready',
+  html: '<html><body><h1>Invoice #1042</h1><p>Your invoice for this month is ready to view in your account.</p></body></html>',
 };
 
 const response = await sendlayer.Emails.send(params);
@@ -42,8 +44,8 @@ sendlayer = SendLayer('your-api-key')
 params = {
     "sender": "sender@example.com",
     "to": ["recipient1@example.com", "recipient2@example.com", "recipient3@example.com"],
-    "subject": "Newsletter Update",
-    "html": "<html><body><h1>Newsletter Update</h1><p>This is a newsletter sent to multiple recipients using SendLayer's Python SDK</p></body></html>" 
+    "subject": "Your invoice is ready",
+    "html": "<html><body><h1>Invoice #1042</h1><p>Your invoice for this month is ready to view in your account.</p></body></html>" 
 }
 
 response = sendlayer.Emails.send(**params)
@@ -60,8 +62,8 @@ $sendlayer = new SendLayer('your-api-key');
 $response = $sendlayer->Emails->send(
   from: 'sender@example.com',
   to: ['recipient1@example.com', 'recipient2@example.com', 'recipient3@example.com'],
-  subject: 'Newsletter Update',
-  html: '<html><body><h1>Newsletter Update</h1><p>This is a newsletter sent to multiple recipients using SendLayer\'s PHP SDK</p></body></html>',
+  subject: 'Your invoice is ready',
+  html: '<html><body><h1>Invoice #1042</h1><p>Your invoice for this month is ready to view in your account.</p></body></html>',
 );
 ```
 
@@ -77,8 +79,8 @@ response = sendlayer.emails.send(
     { email: 'recipient2@example.com', name: 'Recipient 2' },
     { email: 'recipient3@example.com', name: 'Recipient 3' }
   ],
-  subject: 'Newsletter Update',
-  html: '<html><body><h1>Newsletter Update</h1><p>This is a newsletter sent to multiple recipients using SendLayer Ruby SDK</p></body></html>'
+  subject: 'Your invoice is ready',
+  html: '<html><body><h1>Invoice #1042</h1><p>Your invoice for this month is ready to view in your account.</p></body></html>'
 )
 ```
 
@@ -92,8 +94,8 @@ resp, err := sl.Emails.Send(&sendlayer.SendEmailRequest{
     {Email: "recipient2@example.com", Name: "Recipient 2"},
     {Email: "recipient3@example.com", Name: "Recipient 3"},
   },
-  Subject: "Newsletter Update",
-  Html:    "<html><body><h1>Newsletter Update</h1><p>This is a newsletter sent to multiple recipients using SendLayer Go SDK</p></body></html>",
+  Subject: "Your invoice is ready",
+  Html:    "<html><body><h1>Invoice #1042</h1><p>Your invoice for this month is ready to view in your account.</p></body></html>",
 })
 ```
 
@@ -104,8 +106,8 @@ curl --request POST \
   --header 'Content-Type: application/json' \
   --data '{
   "From": {
-    "name": "Newsletter Team",
-    "email": "newsletter@example.com"
+    "name": "Billing Team",
+    "email": "billing@example.com"
   },
   "To": [
     {
@@ -121,9 +123,9 @@ curl --request POST \
       "email": "bob@example.com"
     }
   ],
-  "Subject": "Weekly Newsletter",
+  "Subject": "Your invoice is ready",
   "ContentType": "HTML",
-  "HTMLContent": "<html><body><h1>Weekly Newsletter</h1><p>This is our weekly newsletter sent to multiple subscribers using the <a href=\"https://sendlayer.com\">SendLayer</a> API!</p></body></html>"
+  "HTMLContent": "<html><body><h1>Invoice #1042</h1><p>Your invoice for this month is ready to view in your account.</p></body></html>"
 }'
 ```
 </CodeGroup>
@@ -208,7 +210,7 @@ resp, err := sl.Emails.Send(&sendlayer.SendEmailRequest{
 </CodeGroup>
 
 ## Including Names and Email Addresses
-You can include both names and email addresses for senders and recipients to make your emails more professional and personal. This is especially useful for newsletters, announcements, or any communication where you want to display the sender's name.
+You can include both names and email addresses for senders and recipients to make your emails more professional and personal. This is especially useful for account notifications, team alerts, or any email where you want to display the sender's name.
 
 <CodeGroup>
 ```javascript JavaScript
@@ -334,7 +336,7 @@ resp, err := sl.Emails.Send(&sendlayer.SendEmailRequest{
     CC (Carbon Copy) recipients are visible to all other recipients in the email. BCC (Blind Carbon Copy) recipients are hidden from other recipients, making them ideal for privacy-sensitive communications.
   </Accordion>
   <Accordion title="How do I handle bounced emails for multiple recipients?">
-    SendLayer provides webhook notifications for bounced emails. You can set up webhooks to receive real-time notifications when emails bounce, allowing you to clean your recipient lists.
+    SendLayer provides webhook notifications for bounced emails. You can set up webhooks to receive real-time notifications when emails bounce, so you can stop sending to addresses that bounce.
   </Accordion>
   <Accordion title="Can I track email opens and clicks for multiple recipients?">
     Yes, SendLayer provides tracking capabilities for email opens and clicks. You can enable tracking in your email parameters and receive webhook notifications for engagement events.
