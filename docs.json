@@ -84,6 +84,12 @@
                 "pages": [
                   "guides/get-events"
                 ]
+              },
+              {
+                "group": "Auth",
+                "pages": [
+                  "guides/auth/better-auth"
+                ]
               }
             ]
           },
