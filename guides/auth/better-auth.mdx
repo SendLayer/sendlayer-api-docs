@@ -6,10 +6,6 @@ icon: 'key'
 keywords: ['better auth', 'better-auth', 'email verification', 'password reset', 'magic link', 'sendlayer', 'node.js sdk', 'authentication emails']
 ---
 
-## Overview
-
-[Better Auth](https://www.better-auth.com) doesn't send email itself. It calls functions you provide whenever a user needs a verification link, a password reset link or a magic link. This guide shows how to send those emails with the SendLayer Node.js SDK, using one shared `sendEmail` helper.
-
 ## Prerequisites
 
 - A project with Better Auth set up. See the [Better Auth installation guide](https://www.better-auth.com/docs/installation).
@@ -167,71 +163,6 @@ Better Auth recommends that you don't `await` the email send inside these callba
   </Step>
 </Steps>
 
-## Full example
-
-Here are all three callbacks in a single Better Auth config.
-
-```ts lib/auth.ts
-import { betterAuth } from 'better-auth';
-import { magicLink } from 'better-auth/plugins';
-import { sendEmail } from './email';
-
-export const auth = betterAuth({
-  emailAndPassword: {
-    enabled: true,
-    sendResetPassword: async ({ user, url }) => {
-      void sendEmail({
-        to: user.email,
-        subject: 'Reset your password',
-        html: `<p>Click the link below to reset your password.</p><p><a href="${url}">Reset password</a></p>`,
-        text: `Reset your password: ${url}`,
-      });
-    },
-  },
-  emailVerification: {
-    sendOnSignUp: true,
-    sendVerificationEmail: async ({ user, url }) => {
-      void sendEmail({
-        to: user.email,
-        subject: 'Verify your email address',
-        html: `<p>Click the link below to verify your email address.</p><p><a href="${url}">Verify email</a></p>`,
-        text: `Verify your email address: ${url}`,
-      });
-    },
-  },
-  plugins: [
-    magicLink({
-      sendMagicLink: async ({ email, url }) => {
-        void sendEmail({
-          to: email,
-          subject: 'Your sign-in link',
-          html: `<p>Click the link below to sign in. The link expires in 5 minutes.</p><p><a href="${url}">Sign in</a></p>`,
-          text: `Sign in to your account: ${url}`,
-        });
-      },
-    }),
-  ],
-});
-```
-
-## Running on Vercel and similar platforms
-
-On platforms such as Vercel or Cloudflare Workers, the function can stop as soon as the response is sent, before the email goes out. Better Auth suggests using `waitUntil` or a similar method to keep the send running. For example, on Vercel, wrap the call with `waitUntil` from `@vercel/functions`.
-
-```ts lib/auth.ts
-import { waitUntil } from '@vercel/functions';
-
-// Inside a callback, instead of `void sendEmail(...)`:
-waitUntil(
-  sendEmail({
-    to: user.email,
-    subject: 'Reset your password',
-    html: `<p>Click the link below to reset your password.</p><p><a href="${url}">Reset password</a></p>`,
-    text: `Reset your password: ${url}`,
-  })
-);
-```
-
 ## Testing the emails
 
 Start your app, then sign up with an email address you can access, or request a password reset or a magic link from your sign-in page. Open the **Email logs** page in your SendLayer dashboard to confirm delivery.
@@ -249,8 +180,5 @@ If an email doesn't arrive, check your server logs for the error the helper logg
   </Card>
   <Card title="Retrieving Events" icon="list" href="/guides/get-events">
     Query delivery events for any message.
-  </Card>
-  <Card title="Better Auth email docs" icon="book-open" href="https://www.better-auth.com/docs/concepts/email">
-    Read Better Auth's own guide to its email options.
   </Card>
 </CardGroup>
