@@ -1,0 +1,184 @@
+---
+title: 'Send Better Auth emails with SendLayer'
+sidebarTitle: 'Better Auth'
+description: 'Send Better Auth verification, password reset and magic link emails with the SendLayer Node.js SDK.'
+icon: 'key'
+keywords: ['better auth', 'better-auth', 'email verification', 'password reset', 'magic link', 'sendlayer', 'node.js sdk', 'authentication emails']
+---
+
+## Prerequisites
+
+- A project with Better Auth set up. See the [Better Auth installation guide](https://www.better-auth.com/docs/installation).
+- Authorize your [sending domain](https://sendlayer.com/docs/authorizing-your-domain/)
+- Create or retrieve your [SendLayer API key](https://sendlayer.com/docs/managing-api-keys/)
+
+## Installation
+
+Install the SendLayer Node.js SDK in your project.
+
+<CodeGroup>
+```bash npm
+npm install sendlayer
+```
+
+```bash yarn
+yarn add sendlayer
+```
+
+```bash pnpm
+pnpm add sendlayer
+```
+</CodeGroup>
+
+## Storing your API key and sender
+
+Add your API key and the sender details to your `.env` file.
+
+```bash .env
+SENDLAYER_API_KEY=your-api-key
+SENDLAYER_FROM_EMAIL=auth@example.com
+SENDLAYER_FROM_NAME="Paulie Paloma"
+```
+
+<Note>The `SENDLAYER_FROM_EMAIL` address must be on a domain you authorized in SendLayer. Sending from an unauthorized domain causes the request to fail.</Note>
+
+Keep `.env` out of version control, and only read these variables in server code.
+
+## Creating the email helper
+
+Create a `sendEmail` helper that every Better Auth callback can call.
+
+```ts lib/email.ts
+import { SendLayer, SendLayerError } from 'sendlayer';
+
+const sendlayer = new SendLayer(process.env.SENDLAYER_API_KEY as string);
+
+type AuthEmail = {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+};
+
+export async function sendEmail({ to, subject, html, text }: AuthEmail) {
+  try {
+    await sendlayer.Emails.send({
+      from: {
+        email: process.env.SENDLAYER_FROM_EMAIL as string,
+        name: process.env.SENDLAYER_FROM_NAME,
+      },
+      to,
+      subject,
+      html,
+      text,
+    });
+  } catch (error) {
+    if (error instanceof SendLayerError) {
+      console.error(`SendLayer couldn't send "${subject}" (${error.statusCode ?? 'no status'}): ${error.message}`);
+    } else {
+      console.error(`Couldn't send "${subject}":`, error);
+    }
+  }
+}
+```
+
+The helper sends both an HTML and a plain text version of each email. It catches and logs errors instead of throwing them, because the Better Auth callbacks below don't wait for the send to finish. An error thrown there would surface as an unhandled promise rejection.
+
+## Sending the authentication emails
+
+Better Auth recommends that you don't `await` the email send inside these callbacks. If the response waits for the email, its timing can reveal whether an account exists. Each callback below starts the send with `void` and returns right away.
+
+<Steps>
+  <Step title="Email verification">
+    Pass `sendVerificationEmail` to the `emailVerification` options. Better Auth calls it with the `user` and the verification `url`. Set `sendOnSignUp` to `true` to send the email when a user signs up.
+
+    ```ts lib/auth.ts
+    import { betterAuth } from 'better-auth';
+    import { sendEmail } from './email';
+
+    export const auth = betterAuth({
+      emailVerification: {
+        sendOnSignUp: true,
+        sendVerificationEmail: async ({ user, url }) => {
+          void sendEmail({
+            to: user.email,
+            subject: 'Verify your email address',
+            html: `<p>Click the link below to verify your email address.</p><p><a href="${url}">Verify email</a></p>`,
+            text: `Verify your email address: ${url}`,
+          });
+        },
+      },
+    });
+    ```
+
+    <Tip>To block sign-in until the user verifies their email, also set `emailAndPassword.requireEmailVerification` to `true`.</Tip>
+  </Step>
+  <Step title="Password reset">
+    Pass `sendResetPassword` to the `emailAndPassword` options. Better Auth calls it with the `user` and the reset `url` when your app calls `requestPasswordReset`.
+
+    ```ts lib/auth.ts
+    import { betterAuth } from 'better-auth';
+    import { sendEmail } from './email';
+
+    export const auth = betterAuth({
+      emailAndPassword: {
+        enabled: true,
+        sendResetPassword: async ({ user, url }) => {
+          void sendEmail({
+            to: user.email,
+            subject: 'Reset your password',
+            html: `<p>Click the link below to reset your password.</p><p><a href="${url}">Reset password</a></p>`,
+            text: `Reset your password: ${url}`,
+          });
+        },
+      },
+    });
+    ```
+  </Step>
+  <Step title="Magic link">
+    Add the `magicLink` plugin and pass it a `sendMagicLink` function. Better Auth calls it with the user's `email` and the sign-in `url`. You also need to add `magicLinkClient` to your auth client, as described in the [Better Auth magic link docs](https://www.better-auth.com/docs/plugins/magic-link).
+
+    ```ts lib/auth.ts
+    import { betterAuth } from 'better-auth';
+    import { magicLink } from 'better-auth/plugins';
+    import { sendEmail } from './email';
+
+    export const auth = betterAuth({
+      plugins: [
+        magicLink({
+          sendMagicLink: async ({ email, url }) => {
+            void sendEmail({
+              to: email,
+              subject: 'Your sign-in link',
+              html: `<p>Click the link below to sign in. The link expires in 5 minutes.</p><p><a href="${url}">Sign in</a></p>`,
+              text: `Sign in to your account: ${url}`,
+            });
+          },
+        }),
+      ],
+    });
+    ```
+
+    <Note>Magic links expire after 5 minutes by default. If you change the plugin's `expiresIn` option, update the email text to match.</Note>
+  </Step>
+</Steps>
+
+## Testing the emails
+
+Start your app, then sign up with an email address you can access, or request a password reset or a magic link from your sign-in page. Open the **Email logs** page in your SendLayer dashboard to confirm delivery.
+
+If an email doesn't arrive, check your server logs for the error the helper logged. A `401` status means the API key is wrong. See the [error codes](/api-reference/error-codes) page for the other errors.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Node.js SDK Reference" icon="node-js" href="/sdks/nodejs/introduction">
+    Review every method and parameter in the Node.js SDK.
+  </Card>
+  <Card title="Managing Webhooks" icon="webhook" href="/guides/manage-webhooks">
+    Track deliveries, bounces and complaints with webhooks.
+  </Card>
+  <Card title="Retrieving Events" icon="list" href="/guides/get-events">
+    Query delivery events for any message.
+  </Card>
+</CardGroup>
