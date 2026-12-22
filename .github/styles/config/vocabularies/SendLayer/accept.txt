@@ -55,3 +55,4 @@ Mintlify
 npm
 [Nn]grok
 stderr
+Supabase
