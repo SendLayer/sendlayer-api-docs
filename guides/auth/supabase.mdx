@@ -1,0 +1,112 @@
+---
+title: 'Send Supabase Auth emails with SendLayer'
+sidebarTitle: 'Supabase'
+description: 'Send Supabase Auth confirmation, magic link, invite and password reset emails through SendLayer with custom SMTP.'
+icon: 'database'
+keywords: ['supabase', 'supabase auth', 'custom smtp', 'smtp', 'email confirmation', 'magic link', 'password reset', 'sendlayer', 'authentication emails']
+---
+
+## Prerequisites
+
+- A Supabase project with Supabase Auth. See the [Supabase Auth docs](https://supabase.com/docs/guides/auth).
+- Authorize your [sending domain](https://sendlayer.com/docs/authorizing-your-domain/)
+
+## Getting your SMTP credentials
+
+In your SendLayer dashboard, click **Settings**, then open the **SMTP Credentials** tab. SendLayer creates SMTP credentials for you when you authorize your domain.
+
+![SMTP Credentials tab in the SendLayer dashboard](/images/supabase/sendlayer-smtp-credentials.png)
+
+Note these values for the next step:
+
+| Setting | Value |
+| --- | --- |
+| Host | `smtp.sendlayer.net` |
+| Port | `587` |
+| Username | The **Username** shown on the SMTP Credentials tab |
+| Password | Click the copy icon next to **Password**, or click **Show Password** |
+
+See [Managing SMTP credentials](https://sendlayer.com/docs/managing-smtp-credentials/) to create more credentials or reset a password.
+
+## Configuring custom SMTP in Supabase
+
+<Steps>
+  <Step title="Open the SMTP settings">
+    In your Supabase project, click **Authentication** in the sidebar. Under **Notifications**, click **Emails**, then open the **SMTP Settings** tab. You can also click **Set up SMTP** on the **Templates** tab.
+
+    ![Emails page in the Supabase Authentication settings](/images/supabase/supabase-emails-page.png)
+  </Step>
+  <Step title="Enable custom SMTP">
+    Turn on the **Enable custom SMTP** toggle.
+  </Step>
+  <Step title="Add your sender details">
+    Under **Sender details**, fill in these fields:
+
+    - **Sender email address**: the address your auth emails are sent from, for example `auth@example.com`.
+    - **Sender name**: the name shown in the recipient's inbox, for example `Paulie Paloma`.
+
+    <Note>The sender email address must be on a domain you authorized in SendLayer. The **Example Email** on the SMTP Credentials tab shows an address that works.</Note>
+  </Step>
+  <Step title="Add your SendLayer SMTP credentials">
+    Fill in the SMTP server fields with the values from SendLayer:
+
+    - **Host**: `smtp.sendlayer.net`
+    - **Port number**: `587`
+    - **Username**: your SendLayer SMTP username
+    - **Password**: your SendLayer SMTP password
+  </Step>
+  <Step title="Save your settings">
+    Click **Save changes**. Supabase shows a "Successfully updated settings" message, and Supabase Auth now sends every auth email through SendLayer.
+  </Step>
+</Steps>
+
+<Tip>To configure custom SMTP from your terminal instead, use the [Supabase Management API](https://supabase.com/docs/guides/auth/auth-smtp). Set `smtp_host`, `smtp_port`, `smtp_user`, `smtp_pass`, `smtp_admin_email` and `smtp_sender_name` with the same values.</Tip>
+
+## Adjusting the email rate limit
+
+When you enable custom SMTP in the dashboard, Supabase raises the email rate limit to 30 emails per hour. This limit covers every email Supabase Auth sends for your project.
+
+To change it, open **Authentication** > **Rate Limits** and set **Rate limit for sending emails**, then click **Save changes**.
+
+![Rate Limits page in the Supabase Authentication settings](/images/supabase/supabase-rate-limits.png)
+
+The same page has **Minimum interval per user**, the shortest time between two emails to the same user. You can only change it when custom SMTP is on.
+
+<Note>If you enable custom SMTP with the Management API, the limit stays at 2 emails per hour until you set `rate_limit_email_sent`. See [Change Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits/change).</Note>
+
+## Testing the emails
+
+To send a test email from the dashboard, open **Authentication** > **Users**, click **Add user**, then click **Send invitation**. Enter an email address you can access and click **Invite user**.
+
+![Invite a new user dialog in Supabase](/images/supabase/supabase-invite-user.png)
+
+You can also send a magic link from your app with the Supabase JavaScript client.
+
+```ts
+const { error } = await supabase.auth.signInWithOtp({
+  email: 'user@example.com',
+  options: {
+    emailRedirectTo: 'https://example.com/welcome',
+  },
+});
+```
+
+Add the `emailRedirectTo` URL to the redirect URLs in **Authentication** > **URL Configuration** first. If Supabase doesn't allow the URL, it redirects to a fallback, usually your Site URL.
+
+Open the **Email logs** page in your SendLayer dashboard to confirm delivery.
+
+If an email doesn't arrive, check that the host, port, username and password match your SendLayer SMTP credentials, and that the sender email address is on your authorized domain. An "email rate limit exceeded" error means your project reached the hourly limit in **Rate Limits**.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Managing Webhooks" icon="webhook" href="/guides/manage-webhooks">
+    Track deliveries, bounces and complaints with webhooks.
+  </Card>
+  <Card title="Retrieving Events" icon="list" href="/guides/get-events">
+    Query delivery events for any message.
+  </Card>
+  <Card title="Better Auth" icon="key" href="/guides/auth/better-auth">
+    Send Better Auth emails with the SendLayer Node.js SDK.
+  </Card>
+</CardGroup>
